@@ -636,3 +636,141 @@ h2 {
   color: var(--ink);
   font: inherit;
 }
+
+/* A self-contained presentation for an individual public gratitude link. */
+.shared-note {
+  width: min(45rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  color: var(--ink);
+  background: #fcf4e3;
+  border: 1px solid #d5b894;
+  border-radius: 1.18rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 1.9rem 5.2rem #12251eb0;
+}
+.shared-note::backdrop { background: #162e26bd; backdrop-filter: blur(4px); }
+body:has(.shared-note[open]) { overflow: hidden; }
+.shared-paper {
+  position: relative;
+  padding: .8rem;
+  background:
+    url("assets/paper-grain.webp"),
+    radial-gradient(ellipse at 91% 3%, #f5ddb6, transparent 53%),
+    radial-gradient(ellipse at -5% 104%, #e1e9d8, transparent 56%),
+    #fcf4e3;
+  background-blend-mode: soft-light, normal, normal, normal;
+}
+.shared-paper-inner {
+  position: relative;
+  padding: clamp(1.35rem, 5vw, 2.7rem);
+  border: 1px solid #baa47c78;
+  border-radius: .7rem;
+}
+.shared-close-form { position: absolute; z-index: 2; top: 1.05rem; right: 1.05rem; }
+.shared-note-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid #96744e62;
+  border-radius: 50%;
+  color: #355447;
+  background: #fffaef;
+  cursor: pointer;
+}
+.shared-note-close:hover { background: #f5e1c4; }
+.shared-note-close:focus-visible, .shared-return:focus-visible {
+  outline: 2px solid #285944;
+  outline-offset: 3px;
+}
+.shared-ornament {
+  position: absolute;
+  top: 3.1rem;
+  right: 2rem;
+  display: grid;
+  place-items: center;
+  width: 4.65rem;
+  height: 4.65rem;
+  border: 1px dashed #aa6d478a;
+  border-radius: 50%;
+  background: #fff3da68;
+  color: #985932;
+  transform: rotate(9deg);
+  pointer-events: none;
+}
+.shared-kicker {
+  margin: 0 3rem 1.3rem 0;
+  color: #915733;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-size: .79rem;
+}
+.shared-caption {
+  margin: 0 5.5rem .3rem 0;
+  color: #4b6656;
+  font-size: .89rem;
+  font-weight: 700;
+}
+.shared-paper h2 {
+  max-width: 24ch;
+  margin: 0 5rem .2rem 0;
+  color: #173c2e;
+  font-size: clamp(1.53rem, 4.6vw, 2.55rem);
+  line-height: 1.16;
+}
+.shared-paper h2:focus { outline: none; }
+.shared-unit { margin: .45rem 0 0; color: var(--muted); line-height: 1.35; }
+.shared-text {
+  position: relative;
+  margin: 1.65rem 0 0;
+  padding: .82rem 0 .82rem 1.2rem;
+  border-inline-start: .16rem solid #c67948;
+  color: #283e32;
+  font-size: clamp(1.08rem, 2.6vw, 1.28rem);
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.shared-byline { margin: .95rem 0 0; color: #4b6153; font-size: .96rem; font-weight: 700; }
+.shared-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem 1rem;
+  margin-top: 1.55rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid #bca37d80;
+}
+.shared-return {
+  min-height: 2.75rem;
+  padding: .58rem .82rem;
+  border: 1px solid #32594870;
+  border-radius: .6rem;
+  color: #234b39;
+  background: #fffaef;
+  font: 700 .94rem/1.26 "Nunito Sans", Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.shared-return:hover { background: #ecf0e2; }
+.shared-return span { margin-right: .25rem; }
+.shared-footer img { width: 7.8rem; height: auto; }
+@media (max-width: 520px) {
+  .shared-note { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
+  .shared-paper { padding: .45rem; }
+  .shared-paper-inner { padding: 1.2rem; }
+  .shared-close-form { top: .7rem; right: .7rem; }
+  .shared-ornament { display: none; }
+  .shared-paper :is(.shared-caption, h2) { margin-right: 0; }
+  .shared-kicker { margin-bottom: 1rem; }
+  .shared-text { margin-top: 1.25rem; padding-left: .85rem; }
+  .shared-footer img { width: 7rem; }
+}

@@ -206,13 +206,53 @@ function gratitudeShareControl(item) {
 }
 
 let openedSharedCard = "";
+
+function openSharedPostcard(target) {
+  if (typeof sharedNote.showModal !== "function") return false;
+  const heading = target.querySelector(".card-heading")?.textContent?.trim();
+  const body = target.querySelector(".message-text")?.textContent?.trim();
+  if (!heading || !body) return false;
+  sharedRecipient.textContent = heading;
+  sharedText.textContent = body;
+  for (const [field, selector] of [[sharedUnit, ".recipient-unit"], [sharedByline, ".byline"]]) {
+    const value = target.querySelector(selector)?.textContent?.trim();
+    field.textContent = value || "";
+    field.hidden = !value;
+  }
+  try {
+    if (!sharedNote.open) sharedNote.showModal();
+  } catch {
+    return false;
+  }
+  sharedNote.dataset.card = target.id;
+  sharedNote.scrollTop = 0;
+  sharedRecipient.focus({ preventScroll: true });
+  return true;
+}
+
+function returnFromSharedPostcard() {
+  if (sharedNote.open) return;
+  const cardId = sharedNote.dataset.card;
+  delete sharedNote.dataset.card;
+  if (!cardId || location.hash !== "#" + cardId) return;
+  history.replaceState(history.state, "", "#board");
+  openedSharedCard = "";
+  messagesContainer.querySelector(".is-shared-target")?.classList.remove("is-shared-target");
+  const board = document.getElementById("board");
+  board.focus({ preventScroll: true });
+  board.scrollIntoView({ block: "start" });
+}
+
 function revealSharedGratitude(resetFilter = false) {
   const match = /^#(thanks-[0-9a-f]{16}(?:-[1-9][0-9]*)?)$/.exec(location.hash);
   const target = match ? document.getElementById(match[1]) : null;
   const previous = messagesContainer.querySelector(".is-shared-target");
   if (previous !== target) previous?.classList.remove("is-shared-target");
   if (!target) {
-    if (!match) openedSharedCard = "";
+    if (!match) {
+      openedSharedCard = "";
+      if (sharedNote.open) sharedNote.close();
+    }
     return;
   }
   if (target.hidden && resetFilter) {
@@ -222,6 +262,7 @@ function revealSharedGratitude(resetFilter = false) {
   target.classList.add("is-shared-target");
   if (target.hidden || openedSharedCard === target.id) return;
   openedSharedCard = target.id;
+  if (openSharedPostcard(target)) return;
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: "start" });
 }
@@ -313,6 +354,15 @@ const boardSearch = document.getElementById("board-search");
 const gratitudeQuery = document.getElementById("gratitude-query");
 const gratitudeClear = document.getElementById("gratitude-clear");
 const gratitudeStatus = document.getElementById("gratitude-status");
+const sharedNote = document.getElementById("shared-note");
+const sharedRecipient = document.getElementById("shared-recipient");
+const sharedUnit = document.getElementById("shared-unit");
+const sharedText = document.getElementById("shared-text");
+const sharedByline = document.getElementById("shared-byline");
+sharedNote.addEventListener("close", returnFromSharedPostcard);
+sharedNote.addEventListener("click", event => {
+  if (event.target === sharedNote) sharedNote.close();
+});
 
 function normalizeArchiveText(value) {
   return String(value || "").toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();

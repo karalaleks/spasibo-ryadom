@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#fcf8f0">
   <title>Спасибо рядом · Экономная Аптека</title>
   <link rel="icon" href="assets/emblem.webp">
-  <link rel="stylesheet" href="styles.css?v=gratitude-share">
-  <script src="board.js?v=gratitude-share" defer></script>
+  <link rel="stylesheet" href="styles.css?v=shared-postcard">
+  <script src="board.js?v=shared-postcard" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -87,6 +87,37 @@
       </div>
     </div>
   </main>
+  <dialog class="shared-note" id="shared-note" aria-labelledby="shared-recipient">
+    <article class="shared-paper">
+      <form class="shared-close-form" method="dialog">
+        <button class="shared-note-close" type="submit" aria-label="Закрыть открытку">
+          <svg viewBox="0 0 24 24" fill="none" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+      <div class="shared-paper-inner">
+        <div class="shared-ornament" aria-hidden="true">
+          <svg viewBox="0 0 68 68" width="52" height="52" fill="none">
+            <rect x="7" y="13" width="54" height="43" rx="8" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M9 17 34 36 59 17M10 53l16-15m32 15L42 38" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="34" cy="36" r="8" fill="#f3d9b8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="m34 39-2.7-2.7a1.8 1.8 0 0 1 2.7-2.4 1.8 1.8 0 0 1 2.7 2.4z" fill="currentColor"/>
+          </svg>
+        </div>
+        <p class="shared-kicker">Спасибо рядом</p>
+        <p class="shared-caption">Открытка от коллеги</p>
+        <h2 tabindex="-1" id="shared-recipient"></h2>
+        <p class="shared-unit" id="shared-unit" hidden></p>
+        <blockquote class="shared-text" id="shared-text"></blockquote>
+        <p class="shared-byline" id="shared-byline" hidden></p>
+        <div class="shared-footer">
+          <form method="dialog">
+            <button type="submit" class="shared-return"><span aria-hidden="true">←</span> Ко всем благодарностям</button>
+          </form>
+          <img src="assets/logo.webp" width="260" height="95" alt="Экономная Аптека">
+        </div>
+      </div>
+    </article>
+  </dialog>
   <dialog class="form-dialog" id="form-dialog" aria-labelledby="form-dialog-title">
     <header class="form-dialog-head">
       <h2 id="form-dialog-title">Написать благодарность</h2>
