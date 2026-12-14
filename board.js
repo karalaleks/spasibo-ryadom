@@ -1,7 +1,7 @@
 "use strict";
 
-const campaignEnd = Date.parse("2026-12-12T00:00:00+03:00");
-const campaignEnded = Date.now() >= campaignEnd;
+// This campaign has ended and its form has been closed by the owner.
+const campaignEnded = true;
 
 function element(tag, text, className) {
   const result = document.createElement(tag);
@@ -146,6 +146,7 @@ function showMessages(messages) {
     if (entry.unit) header.append(element("p", entry.unit, "recipient-unit"));
     item.append(header, element("p", entry.text, "message-text"));
     if (entry.from) item.append(element("p", `От кого: ${inflectPersonName(entry.from, "genitive")}`, "byline"));
+    item.dataset.searchable = normalizeArchiveText([entry.to, entry.from, entry.unit, item.textContent].join(" "));
   });
   messagesContainer.replaceChildren(list);
 }
@@ -153,8 +154,7 @@ function showMessages(messages) {
 function showClosingDetails({ total, stories }) {
   if (Number.isSafeInteger(total) && total >= 0) {
     const format = new Intl.NumberFormat("ru");
-    document.getElementById("closing-note").textContent =
-      `Всего коллеги отправили благодарностей: ${format.format(total)}.`;
+    document.getElementById("final-total").textContent = format.format(total);
   }
 
   if (!Array.isArray(stories)) return;
@@ -208,6 +208,50 @@ const messagesContainer = document.getElementById("messages");
 const emptyMessage = document.getElementById("board-empty");
 const emptyState = emptyMessage.parentElement;
 const defaultEmptyMessage = emptyMessage.textContent;
+const boardSearch = document.getElementById("board-search");
+const gratitudeQuery = document.getElementById("gratitude-query");
+const gratitudeClear = document.getElementById("gratitude-clear");
+const gratitudeStatus = document.getElementById("gratitude-status");
+
+function normalizeArchiveText(value) {
+  return String(value || "").toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function applyArchiveSearch() {
+  const tokens = normalizeArchiveText(gratitudeQuery.value).split(" ").filter(Boolean);
+  const cards = messagesContainer.querySelectorAll("[data-searchable]");
+  if (!cards.length) {
+    // Don't remove a focused search field when the feed is briefly unavailable.
+    gratitudeStatus.textContent = "";
+    return;
+  }
+  boardSearch.hidden = false;
+  gratitudeClear.hidden = !gratitudeQuery.value;
+  let visible = 0;
+  for (const card of cards) {
+    card.hidden = !tokens.every(token => card.dataset.searchable.includes(token));
+    if (!card.hidden) visible += 1;
+  }
+  const status = !tokens.length ? `На доске: ${cards.length}` : visible
+    ? `Показано: ${visible} из ${cards.length}`
+    : "Ничего не нашли. Попробуйте другое имя или подразделение.";
+  if (gratitudeStatus.textContent !== status) gratitudeStatus.textContent = status;
+}
+
+function resetArchiveSearch() {
+  gratitudeQuery.value = "";
+  applyArchiveSearch();
+  gratitudeQuery.focus();
+}
+gratitudeQuery.addEventListener("input", applyArchiveSearch);
+gratitudeQuery.addEventListener("search", applyArchiveSearch);
+gratitudeQuery.addEventListener("keydown", event => {
+  if (event.key === "Escape" && gratitudeQuery.value) {
+    event.preventDefault();
+    resetArchiveSearch();
+  }
+});
+gratitudeClear.addEventListener("click", resetArchiveSearch);
 
 let publicFeed = readCachedFeed();
 let smallerFeedKey = null;
@@ -296,6 +340,7 @@ function renderBoard(results, status = "") {
     emptyMessage.textContent = status || defaultEmptyMessage;
     messagesContainer.replaceChildren(emptyState);
   }
+  applyArchiveSearch();
 }
 
 async function refreshBoard() {

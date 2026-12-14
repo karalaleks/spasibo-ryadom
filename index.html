@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#fcf8f0">
   <title>Спасибо рядом · Экономная Аптека</title>
   <link rel="icon" href="assets/emblem.webp">
-  <link rel="stylesheet" href="styles.css?v=board-cleanup">
-  <script src="board.js?v=recipient-patronymic" defer></script>
+  <link rel="stylesheet" href="styles.css?v=campaign-finale">
+  <script src="board.js?v=campaign-finale" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -25,7 +25,7 @@
       <div class="hero-copy">
         <p class="campaign-dates"><time datetime="2026-11-26">26 ноября</time> — <time datetime="2026-12-11">11 декабря</time></p>
         <h1 id="hero-title">Спасибо <span class="hero-nearby">рядом <span class="hero-heart" aria-hidden="true"><img src="assets/heart.svg" width="20" height="20" alt=""></span></span></h1>
-        <div id="campaign-invitation">
+        <div id="campaign-invitation" hidden>
           <p class="hero-description">Вас выручил коллега из другой аптеки или отдела? Напишите пару тёплых слов.</p>
           <a class="action" id="open-form" href="https://docs.google.com/forms/d/e/1FAIpQLSeJHe-bdYkclfRYNxIURqIpyBDkQPjEaVNk2D4NdEyB5FhaDA/viewform" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 20" fill="none" width="22" height="19" aria-hidden="true"><rect x="1" y="1" width="22" height="18" rx="3"/><path d="m2 3 10 8L22 3"/></svg>
@@ -33,7 +33,14 @@
           </a>
           <p class="privacy-choice">Можно поделиться здесь на доске или передать лично.</p>
         </div>
-        <p id="campaign-ended" class="hero-description" hidden>Акция завершилась. Благодарности, которыми коллеги поделились, можно прочитать ниже.</p>
+        <div id="campaign-ended" class="final-hero">
+          <p class="final-status"><span aria-hidden="true"></span>Акция завершилась</p>
+          <p class="final-tally"><strong id="final-total">111</strong><span>поводов сказать<br>спасибо</span></p>
+          <p class="final-description">На доске остались тёплые слова, которыми коллеги разрешили поделиться.</p>
+          <a class="action finale-read" href="#board">Читать благодарности
+            <svg viewBox="0 0 24 24" fill="none" width="21" height="21" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" stroke-linecap="round"/></svg>
+          </a>
+        </div>
       </div>
       <div class="hero-art">
         <img src="assets/hippo-reading-thanks.webp"
@@ -48,13 +55,21 @@
       <div class="shell">
         <section class="board" id="board" aria-labelledby="board-title" tabindex="-1">
           <h2 id="board-title">Благодарности коллег</h2>
+          <div class="board-search" id="board-search" role="search" aria-label="Поиск по благодарностям" hidden>
+            <label for="gratitude-query">Найти благодарность</label>
+            <div class="board-search-controls">
+              <input id="gratitude-query" type="search" placeholder="Имя, фамилия или подразделение" autocomplete="off" aria-controls="messages">
+              <button id="gratitude-clear" class="board-search-clear" type="button" hidden>Сбросить</button>
+            </div>
+            <p id="gratitude-status" class="board-search-status" role="status" aria-atomic="true"></p>
+          </div>
           <div id="messages" class="board-content">
             <p class="empty">
               <svg viewBox="0 0 24 20" fill="none" width="25" height="22" aria-hidden="true"><rect x="1" y="1" width="22" height="18" rx="3"/><path d="m2 3 10 8L22 3"/></svg>
               <span id="board-empty">Здесь появятся благодарности, которыми коллеги захотят поделиться.</span>
             </p>
           </div>
-          <div class="board-actions" id="board-actions">
+          <div class="board-actions" id="board-actions" hidden>
             <a class="action" id="open-form-bottom" href="https://docs.google.com/forms/d/e/1FAIpQLSeJHe-bdYkclfRYNxIURqIpyBDkQPjEaVNk2D4NdEyB5FhaDA/viewform" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 20" fill="none" width="22" height="19" aria-hidden="true"><rect x="1" y="1" width="22" height="18" rx="3"/><path d="m2 3 10 8L22 3"/></svg>
               Написать благодарность
@@ -65,7 +80,8 @@
         <section class="closing-card" id="closing-card" aria-labelledby="closing-title" hidden>
           <svg class="closing-mark" viewBox="0 0 24 20" fill="none" width="27" height="23" aria-hidden="true"><rect x="1" y="1" width="22" height="18" rx="3"/><path d="m2 3 10 8L22 3"/></svg>
           <h2 id="closing-title">Спасибо, что сказали спасибо</h2>
-          <p id="closing-note">Спасибо, что замечаете, как много делают для вас коллеги.</p>
+          <p id="closing-note">За помощь в первой смене, за подсказку в непростой момент, за время, которое нашли друг для друга. Акция завершилась, а сказать спасибо можно и сегодня.</p>
+          <a class="closing-return" href="#main">К началу страницы <span aria-hidden="true">↑</span></a>
           <div id="closing-stories" hidden></div>
         </section>
       </div>
