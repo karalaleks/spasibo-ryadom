@@ -135,18 +135,119 @@ function inflectPersonName(personName, nameCase) {
   }).join(" ");
 }
 
+// Derive a stable per-entry fragment from the public feed, never from row order.
+function gratitudeFragment(entry) {
+  const key = JSON.stringify([entry.to, entry.from, entry.text, entry.unit].map(value =>
+    String(value ?? "").normalize("NFC").replace(/\r\n?/g, "\n").trim()));
+  let hash = 14695981039346656037n;
+  for (let i = 0; i < key.length; i++) {
+    hash = BigInt.asUintN(64, (hash ^ BigInt(key.charCodeAt(i))) * 1099511628211n);
+  }
+  return "thanks-" + hash.toString(16).padStart(16, "0");
+}
+
+const shareTimers = new WeakMap();
+
+function gratitudeShareControl(item) {
+  const footer = element("div", "", "gratitude-share");
+  const button = element("button", "", "gratitude-share-button");
+  button.type = "button";
+  button.title = "Скопировать ссылку на эту благодарность";
+  const mark = element("span", "↗", "gratitude-share-mark");
+  mark.setAttribute("aria-hidden", "true");
+  const label = element("span", "Скопировать ссылку");
+  button.append(mark, label);
+  const announcement = element("span", "", "gratitude-share-announcement");
+  announcement.setAttribute("role", "status");
+  const fallback = element("div", "", "gratitude-share-fallback");
+  fallback.hidden = true;
+  const fallbackLabel = element("label", "Скопируйте ссылку вручную:");
+  const field = element("input");
+  field.type = "url";
+  field.readOnly = true;
+  field.id = "link-" + item.id;
+  fallbackLabel.htmlFor = field.id;
+  fallback.append(fallbackLabel, field);
+  footer.append(button, announcement, fallback);
+  button.addEventListener("click", async () => {
+    const url = new URL(location.pathname, location.origin);
+    url.hash = "#" + item.id;
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url.href);
+        copied = true;
+      }
+    } catch { /* Clipboard permissions vary by browser. */ }
+    if (!copied) {
+      field.value = url.href;
+      fallback.hidden = false;
+      field.focus();
+      field.select();
+      try { copied = Boolean(document.execCommand?.("copy")); } catch { /* Manual copy remains available. */ }
+      if (!copied) {
+        announcement.textContent = "Ссылка выделена. Её можно скопировать вручную.";
+        return;
+      }
+      button.focus();
+    }
+    fallback.hidden = true;
+    label.textContent = "Ссылка скопирована";
+    mark.textContent = "✓";
+    announcement.textContent = "Ссылка на благодарность скопирована.";
+    clearTimeout(shareTimers.get(button));
+    shareTimers.set(button, setTimeout(() => {
+      label.textContent = "Скопировать ссылку";
+      mark.textContent = "↗";
+      announcement.textContent = "";
+    }, 2300));
+  });
+  return footer;
+}
+
+let openedSharedCard = "";
+function revealSharedGratitude(resetFilter = false) {
+  const match = /^#(thanks-[0-9a-f]{16}(?:-[1-9][0-9]*)?)$/.exec(location.hash);
+  const target = match ? document.getElementById(match[1]) : null;
+  const previous = messagesContainer.querySelector(".is-shared-target");
+  if (previous !== target) previous?.classList.remove("is-shared-target");
+  if (!target) {
+    if (!match) openedSharedCard = "";
+    return;
+  }
+  if (target.hidden && resetFilter) {
+    gratitudeQuery.value = "";
+    applyArchiveSearch();
+  }
+  target.classList.add("is-shared-target");
+  if (target.hidden || openedSharedCard === target.id) return;
+  openedSharedCard = target.id;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
+}
+
 function showMessages(messages) {
   if (!Array.isArray(messages)) return;
   const publishableMessages = messages.filter(entry => entry?.to && entry?.text);
   if (!publishableMessages.length) return;
+  const fragments = new Map();
   const list = makeList(publishableMessages, "message-list", (item, entry) => {
+    const fragment = gratitudeFragment(entry);
+    const occurrence = (fragments.get(fragment) || 0) + 1;
+    fragments.set(fragment, occurrence);
+    item.id = occurrence === 1 ? fragment : fragment + "-" + occurrence;
+    item.tabIndex = -1;
     const header = element("header");
     const recipient = entry.to.replace(/(?<!\p{L})(Мавиле\s+)Усеиновна(?!\p{L})/gu, "$1Усеиновне");
-    header.append(element("h3", inflectPersonName(recipient, "dative"), "card-heading"));
+    const heading = element("h3", inflectPersonName(recipient, "dative"), "card-heading");
+    heading.id = item.id + "-title";
+    item.setAttribute("aria-labelledby", heading.id);
+    header.append(heading);
     if (entry.unit) header.append(element("p", entry.unit, "recipient-unit"));
     item.append(header, element("p", entry.text, "message-text"));
     if (entry.from) item.append(element("p", `От кого: ${inflectPersonName(entry.from, "genitive")}`, "byline"));
     item.dataset.searchable = normalizeArchiveText([entry.to, entry.from, entry.unit, item.textContent].join(" "));
+    item.append(gratitudeShareControl(item));
   });
   messagesContainer.replaceChildren(list);
 }
@@ -341,6 +442,7 @@ function renderBoard(results, status = "") {
     messagesContainer.replaceChildren(emptyState);
   }
   applyArchiveSearch();
+  revealSharedGratitude();
 }
 
 async function refreshBoard() {
@@ -383,6 +485,10 @@ localResults.then(results => {
   if (feedIsRecent(publicFeed)) renderBoard(results);
 });
 
+window.addEventListener("hashchange", () => {
+  openedSharedCard = "";
+  revealSharedGratitude(true);
+});
 refreshBoard();
 formDialog.addEventListener("close", refreshBoard);
 document.addEventListener("visibilitychange", () => {

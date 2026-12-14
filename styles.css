@@ -580,3 +580,59 @@ h2 {
   .final-tally strong { font-size: 3.2rem; }
   .finale-read { padding-inline: .85rem; gap: .45rem; }
 }
+
+/* Direct links for already public notes. */
+.message-list > li[id^="thanks-"] { scroll-margin-block-start: 1.1rem; }
+.message-list > li.is-shared-target {
+  outline: 2px solid #a34a2c;
+  outline-offset: 3px;
+  box-shadow: inset 0 1px #fff, 0 .45rem 1.55rem #a34a2c2b;
+}
+.gratitude-share {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  margin-top: -.25rem;
+}
+.gratitude-share-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  min-height: 2.75rem;
+  padding: .36rem .62rem;
+  border: 1px solid #44614d4d;
+  border-radius: .55rem;
+  background: #fffcf582;
+  color: #284736;
+  text-align: left;
+  font: 700 .9rem/1.2 "Nunito Sans", Arial, sans-serif;
+  cursor: pointer;
+}
+.gratitude-share-mark { color: #87503a; font-size: 1.15rem; line-height: 1; }
+.gratitude-share-button:hover { border-color: #44614d; background: #fffaf0; }
+.gratitude-share-button:focus-visible, .gratitude-share-fallback input:focus-visible {
+  outline: 2px solid #285944;
+  outline-offset: 3px;
+}
+.gratitude-share-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.gratitude-share-fallback { width: 100%; margin-top: .55rem; }
+.gratitude-share-fallback label { display: block; color: var(--muted); font-size: .9rem; }
+.gratitude-share-fallback input {
+  width: 100%;
+  margin-top: .25rem;
+  padding: .45rem .55rem;
+  border: 1px solid #aeb8a1;
+  border-radius: .45rem;
+  background: #fffaf0;
+  color: var(--ink);
+  font: inherit;
+}
