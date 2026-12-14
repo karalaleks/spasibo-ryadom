@@ -810,3 +810,34 @@ body:has(.shared-note[open]) { overflow: hidden; }
     padding-inline: .5rem;
   }
 }
+
+/* Download the same PNG that is displayed above the controls. */
+.shared-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .48rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.shared-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .39rem;
+  min-height: 2.75rem;
+  padding: .48rem .7rem;
+  border: 1px solid #264a39;
+  border-radius: .55rem;
+  background: #2b5945;
+  color: #fffaef;
+  text-decoration: none;
+  font: 700 .9rem/1.2 "Nunito Sans", Arial, sans-serif;
+  white-space: nowrap;
+}
+.shared-download svg { flex: none; }
+.shared-download:hover { background: #214937; }
+.shared-download:focus-visible { outline: 2px solid #285944; outline-offset: 3px; }
+@media (max-width: 395px) {
+  .shared-download { font-size: .82rem; padding-inline: .5rem; }
+}

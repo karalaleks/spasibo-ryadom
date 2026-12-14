@@ -314,11 +314,19 @@ function renderPostcardImage(heading, body, unit, byline) {
   return { src: canvas.toDataURL("image/png"), width, height };
 }
 
+function postcardDownloadName(heading) {
+  const name = heading.normalize("NFC").replace(/[^\p{L}\p{M}\p{N} .–—-]+/gu, " ")
+    .replace(/\s+/g, " ").trim().slice(0, 72).replace(/[.\s]+$/g, "");
+  return "Спасибо рядом — " + (name || "открытка") + ".png";
+}
+
 function showPostcardArtwork(heading, body, unit, byline) {
   let picture;
   try { picture = renderPostcardImage(heading, body, unit, byline); } catch { /* The original letter stays readable. */ }
   sharedArtwork.replaceChildren();
   sharedArtwork.hidden = !picture;
+  sharedDownload.hidden = true;
+  sharedDownload.removeAttribute("href");
   sharedTextVersion.classList.toggle("shared-text-alternative", Boolean(picture));
   sharedNote.classList.toggle("has-artwork", Boolean(picture));
   if (!picture) return;
@@ -328,6 +336,9 @@ function showPostcardArtwork(heading, body, unit, byline) {
   img.height = picture.height;
   img.src = picture.src;
   sharedArtwork.append(img);
+  sharedDownload.href = picture.src;
+  sharedDownload.download = postcardDownloadName(heading);
+  sharedDownload.hidden = false;
 }
 
 function showPostcardFromBoard(item) {
@@ -501,6 +512,7 @@ const sharedUnit = document.getElementById("shared-unit");
 const sharedText = document.getElementById("shared-text");
 const sharedByline = document.getElementById("shared-byline");
 const sharedArtwork = document.getElementById("shared-artwork");
+const sharedDownload = document.getElementById("shared-download");
 const sharedTextVersion = document.getElementById("shared-text-version");
 const sharedLinkAction = document.getElementById("shared-link-action");
 sharedNote.addEventListener("close", returnFromSharedPostcard);
