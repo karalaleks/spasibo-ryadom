@@ -320,13 +320,29 @@ function postcardDownloadName(heading) {
   return "Спасибо рядом — " + (name || "открытка") + ".png";
 }
 
+let activePostcardDownload = "";
+
+function setPostcardDownload(picture, heading) {
+  if (activePostcardDownload) URL.revokeObjectURL(activePostcardDownload);
+  activePostcardDownload = "";
+  sharedDownload.hidden = true;
+  sharedDownload.removeAttribute("href");
+  if (!picture) return;
+  const png = atob(picture.src.slice(picture.src.indexOf(",") + 1));
+  const bytes = new Uint8Array(png.length);
+  for (let i = 0; i < png.length; i++) bytes[i] = png.charCodeAt(i);
+  activePostcardDownload = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+  sharedDownload.href = activePostcardDownload;
+  sharedDownload.download = postcardDownloadName(heading);
+  sharedDownload.hidden = false;
+}
+
 function showPostcardArtwork(heading, body, unit, byline) {
   let picture;
   try { picture = renderPostcardImage(heading, body, unit, byline); } catch { /* The original letter stays readable. */ }
   sharedArtwork.replaceChildren();
   sharedArtwork.hidden = !picture;
-  sharedDownload.hidden = true;
-  sharedDownload.removeAttribute("href");
+  try { setPostcardDownload(picture, heading); } catch { setPostcardDownload(null, heading); }
   sharedTextVersion.classList.toggle("shared-text-alternative", Boolean(picture));
   sharedNote.classList.toggle("has-artwork", Boolean(picture));
   if (!picture) return;
@@ -336,9 +352,6 @@ function showPostcardArtwork(heading, body, unit, byline) {
   img.height = picture.height;
   img.src = picture.src;
   sharedArtwork.append(img);
-  sharedDownload.href = picture.src;
-  sharedDownload.download = postcardDownloadName(heading);
-  sharedDownload.hidden = false;
 }
 
 function showPostcardFromBoard(item) {
