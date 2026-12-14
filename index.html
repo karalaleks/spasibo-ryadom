@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#fcf8f0">
   <title>Спасибо рядом · Экономная Аптека</title>
   <link rel="icon" href="assets/emblem.webp">
-  <link rel="stylesheet" href="styles.css?v=shared-postcard">
-  <script src="board.js?v=shared-postcard" defer></script>
+  <link rel="stylesheet" href="styles.css?v=postcard-picture">
+  <script src="board.js?v=postcard-picture" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -95,6 +95,8 @@
         </button>
       </form>
       <div class="shared-paper-inner">
+        <div id="shared-artwork" class="shared-artwork" hidden></div>
+        <div id="shared-text-version">
         <div class="shared-ornament" aria-hidden="true">
           <svg viewBox="0 0 68 68" width="52" height="52" fill="none">
             <rect x="7" y="13" width="54" height="43" rx="8" stroke="currentColor" stroke-width="1.6"/>
@@ -109,7 +111,9 @@
         <p class="shared-unit" id="shared-unit" hidden></p>
         <blockquote class="shared-text" id="shared-text"></blockquote>
         <p class="shared-byline" id="shared-byline" hidden></p>
+        </div>
         <div class="shared-footer">
+          <div id="shared-link-action"></div>
           <form method="dialog">
             <button type="submit" class="shared-return"><span aria-hidden="true">←</span> Ко всем благодарностям</button>
           </form>

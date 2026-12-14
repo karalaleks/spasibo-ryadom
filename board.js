@@ -207,6 +207,135 @@ function gratitudeShareControl(item) {
 
 let openedSharedCard = "";
 
+function wrapPostcardText(ctx, text, width) {
+  const rows = [];
+  for (const paragraph of text.replace(/\r\n?/g, "\n").split("\n")) {
+    let line = "";
+    for (const word of paragraph.trim().split(/\s+/).filter(Boolean)) {
+      const proposed = line ? line + " " + word : word;
+      if (ctx.measureText(proposed).width <= width) {
+        line = proposed;
+        continue;
+      }
+      if (line) rows.push(line);
+      line = "";
+      if (ctx.measureText(word).width <= width) {
+        line = word;
+        continue;
+      }
+      for (const letter of Array.from(word)) {
+        if (line && ctx.measureText(line + letter).width > width) {
+          rows.push(line);
+          line = "";
+        }
+        line += letter;
+      }
+    }
+    rows.push(line);
+  }
+  return rows;
+}
+
+function renderPostcardImage(heading, body, unit, byline) {
+  const width = 640, margin = 52, contentWidth = width - margin * 2;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const serif = '"Lora", Georgia, serif';
+  const sans = '"Nunito Sans", Arial, sans-serif';
+  const f = {
+    heading: "600 43px " + serif, unit: "400 24px " + sans,
+    body: "400 32px " + sans, byline: "700 22px " + sans,
+  };
+  const measure = (str, font) => {
+    ctx.font = font;
+    return str ? wrapPostcardText(ctx, str, contentWidth) : [];
+  };
+  const titles = measure(heading, f.heading);
+  const departments = measure(unit, f.unit);
+  const text = measure(body, f.body);
+  const signatures = measure(byline, f.byline);
+  const titleY = 162;
+  const afterTitle = titleY + titles.length * 52;
+  const textY = afterTitle + departments.length * 30 + 35;
+  const afterText = textY + text.length * 46;
+  const signatureY = afterText + 16;
+  const footerY = signatureY + signatures.length * 28 + 29;
+  const height = Math.max(505, footerY + 86);
+  if (height > 6200) return null; // Keep the readable HTML fallback for unusually long entries.
+  canvas.width = width * 2;
+  canvas.height = height * 2;
+  ctx.scale(2, 2);
+  const paper = ctx.createLinearGradient(36, 0, width - 18, height);
+  paper.addColorStop(0, "#fff9ec");
+  paper.addColorStop(.52, "#fbf1db");
+  paper.addColorStop(1, "#eaeedc");
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, width, height);
+  const light = ctx.createRadialGradient(width - 90, 67, 2, width - 90, 67, 230);
+  light.addColorStop(0, "#f5d5a5");
+  light.addColorStop(1, "#f5d5a500");
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = "#bba171";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(17.5, 17.5, width - 35, height - 35);
+  ctx.strokeStyle = "#a76d49";
+  ctx.beginPath(); ctx.arc(width - 110, 81, 29, 0, Math.PI * 2);
+  ctx.setLineDash([2, 3]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.lineWidth = 1.15;
+  ctx.strokeRect(width - 129, 68, 38, 25);
+  ctx.beginPath(); ctx.moveTo(width - 129, 69); ctx.lineTo(width - 110, 83); ctx.lineTo(width - 91, 69); ctx.stroke();
+  const paint = (rows, font, color, y, step, x = margin) => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    for (let i = 0; i < rows.length; i++) ctx.fillText(rows[i], x, y + i * step);
+  };
+  paint(["СПАСИБО РЯДОМ"], "700 18px " + sans, "#915733", 67, 0);
+  paint(["Открытка от коллеги"], "700 22px " + sans, "#4b6656", 111, 0);
+  paint(titles, f.heading, "#173c2e", titleY, 52);
+  paint(departments, f.unit, "#4b6255", afterTitle - 14, 30);
+  ctx.strokeStyle = "#c67948"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(margin - 12, textY - 30);
+  ctx.lineTo(margin - 12, afterText - 34); ctx.stroke();
+  paint(text, f.body, "#283e32", textY, 46);
+  paint(signatures, f.byline, "#4b6153", signatureY, 28);
+  ctx.strokeStyle = "#bba171"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(margin, footerY); ctx.lineTo(width - margin, footerY); ctx.stroke();
+  paint(["Слова, которые греют"], "600 21px " + serif, "#8d5232", footerY + 41, 0);
+  const logo = document.querySelector(".brand");
+  if (logo?.complete && logo.naturalWidth) {
+    const logoW = 135, logoH = logoW * logo.naturalHeight / logo.naturalWidth;
+    ctx.drawImage(logo, width - margin - logoW, footerY + 33 - logoH / 2, logoW, logoH);
+  } else {
+    ctx.textAlign = "right";
+    paint(["Экономная Аптека"], "700 17px " + sans, "#914b27", footerY + 40, 0, width - margin);
+  }
+  return { src: canvas.toDataURL("image/png"), width, height };
+}
+
+function showPostcardArtwork(heading, body, unit, byline) {
+  let picture;
+  try { picture = renderPostcardImage(heading, body, unit, byline); } catch { /* The original letter stays readable. */ }
+  sharedArtwork.replaceChildren();
+  sharedArtwork.hidden = !picture;
+  sharedTextVersion.classList.toggle("shared-text-alternative", Boolean(picture));
+  sharedNote.classList.toggle("has-artwork", Boolean(picture));
+  if (!picture) return;
+  const img = element("img");
+  img.alt = ""; // The adjacent accessible text provides the same content.
+  img.width = picture.width;
+  img.height = picture.height;
+  img.src = picture.src;
+  sharedArtwork.append(img);
+}
+
+function showPostcardFromBoard(item) {
+  if (location.hash !== "#" + item.id) history.pushState(history.state, "", "#" + item.id);
+  openedSharedCard = "";
+  revealSharedGratitude(true);
+}
+
 function openSharedPostcard(target) {
   if (typeof sharedNote.showModal !== "function") return false;
   const heading = target.querySelector(".card-heading")?.textContent?.trim();
@@ -219,12 +348,20 @@ function openSharedPostcard(target) {
     field.textContent = value || "";
     field.hidden = !value;
   }
+  showPostcardArtwork(heading, body, sharedUnit.textContent, sharedByline.textContent);
+  sharedLinkAction.replaceChildren(gratitudeShareControl(target));
   try {
     if (!sharedNote.open) sharedNote.showModal();
   } catch {
     return false;
   }
   sharedNote.dataset.card = target.id;
+  const logo = document.querySelector(".brand");
+  if (logo && !logo.complete) logo.addEventListener("load", () => {
+    if (sharedNote.open && sharedNote.dataset.card === target.id) {
+      showPostcardArtwork(heading, body, sharedUnit.textContent, sharedByline.textContent);
+    }
+  }, { once: true });
   sharedNote.scrollTop = 0;
   sharedRecipient.focus({ preventScroll: true });
   return true;
@@ -288,7 +425,11 @@ function showMessages(messages) {
     item.append(header, element("p", entry.text, "message-text"));
     if (entry.from) item.append(element("p", `От кого: ${inflectPersonName(entry.from, "genitive")}`, "byline"));
     item.dataset.searchable = normalizeArchiveText([entry.to, entry.from, entry.unit, item.textContent].join(" "));
-    item.append(gratitudeShareControl(item));
+    const open = element("button", "Открыть открытку", "gratitude-share-button gratitude-open-button");
+    open.type = "button";
+    open.setAttribute("aria-haspopup", "dialog");
+    open.addEventListener("click", () => showPostcardFromBoard(item));
+    item.append(open);
   });
   messagesContainer.replaceChildren(list);
 }
@@ -359,6 +500,9 @@ const sharedRecipient = document.getElementById("shared-recipient");
 const sharedUnit = document.getElementById("shared-unit");
 const sharedText = document.getElementById("shared-text");
 const sharedByline = document.getElementById("shared-byline");
+const sharedArtwork = document.getElementById("shared-artwork");
+const sharedTextVersion = document.getElementById("shared-text-version");
+const sharedLinkAction = document.getElementById("shared-link-action");
 sharedNote.addEventListener("close", returnFromSharedPostcard);
 sharedNote.addEventListener("click", event => {
   if (event.target === sharedNote) sharedNote.close();

@@ -774,3 +774,39 @@ body:has(.shared-note[open]) { overflow: hidden; }
   .shared-text { margin-top: 1.25rem; padding-left: .85rem; }
   .shared-footer img { width: 7rem; }
 }
+
+/* Preview first, with sharing kept separate in the open postcard. */
+.gratitude-open-button { align-self: flex-start; margin-top: -.25rem; }
+.gratitude-open-button::after { content: "↗"; color: #87503a; margin-left: .13rem; }
+.shared-text-alternative {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.shared-note.has-artwork { width: min(41.25rem, calc(100% - 1.5rem)); }
+.shared-note.has-artwork .shared-paper,
+.shared-note.has-artwork .shared-paper-inner { padding: 0; border: 0; }
+.shared-note.has-artwork .shared-footer > img { display: none; }
+.shared-artwork img { display: block; width: 100%; height: auto; }
+.shared-note.has-artwork .shared-footer {
+  position: sticky;
+  bottom: 0;
+  margin: 0;
+  padding: .68rem clamp(.8rem, 3vw, 1.5rem);
+  background: #fff9ee;
+}
+#shared-link-action { min-width: 0; max-width: 100%; }
+#shared-link-action .gratitude-share { margin: 0; }
+@media (max-width: 395px) {
+  .shared-note.has-artwork .shared-footer {
+    gap: .45rem;
+    padding: .55rem .6rem;
+  }
+  .shared-note.has-artwork :is(.shared-return,.gratitude-share-button) {
+    font-size: .82rem;
+    padding-inline: .5rem;
+  }
+}
